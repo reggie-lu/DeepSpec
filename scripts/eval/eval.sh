@@ -21,6 +21,11 @@ target_name_or_path=/import/snvm-sc-podscratch4/reggiel/ckpt/Qwen3-4B
 # Our locally-trained draft (5 epochs). step_latest -> step_565. To eval the
 # released draft instead, point this at .../ckpt/deepspec/dspark_block7_qwen3_4b/step_latest.
 draft_name_or_path=${draft_name_or_path:-/import/snvm-sc-podscratch4/reggiel/ckpt/deepspec_runs/checkpoints/deepspec/dspark_block7_qwen3_4b/step_latest}
-python eval.py \
+
+# Use the dspark env's interpreter directly (mirrors scripts/train_local.sh) so
+# eval does not depend on which conda env is active. Bare `python` picks up conda
+# base, which lacks numpy/transformers -> ModuleNotFoundError.
+PY=${PY:-/import/snvm-sc-podscratch4/reggiel/uv_env/dspark/bin/python}
+"${PY}" eval.py \
     --target_name_or_path ${target_name_or_path} \
     --draft_name_or_path ${draft_name_or_path}
